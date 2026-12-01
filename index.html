@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121a45">
+  <title>GingerTown — пряничная викторина</title>
+  <link rel="icon" href="assets/processed/star.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="town" id="town">
+    <header class="header">
+      <button type="button" class="back" id="back" aria-label="Главное меню">
+        <img src="assets/processed/back.png" alt="" width="77" height="79">
+      </button>
+      <img class="logo" src="assets/processed/logo.png" alt="GingerTown" width="335" height="124">
+      <div class="score" id="score" aria-live="polite" hidden>
+        <img src="assets/processed/star.png" alt="" width="69" height="67"><span id="score-value"></span>
+      </div>
+    </header>
+    <main id="app"></main>
+    <noscript><p class="noscript">Включите JavaScript, чтобы играть и создавать викторины.</p></noscript>
+  </div>
+</body>
+</html>

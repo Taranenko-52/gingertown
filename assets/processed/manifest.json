@@ -1,0 +1,24 @@
+{
+  "houses": {
+    "files": ["house-0.png", "house-1.png", "house-2.png", "house-3.png", "house-4.png", "house-5.png", "house-6.png", "house-7.png", "house-8.png", "house-9.png", "house-10.png"],
+    "size": [340, 400],
+    "source": 3,
+    "usage": "11 уровней, один файл на число правильных ответов",
+    "anchor": [170, 392]
+  },
+  "art": [
+    { "file": "village-portrait.jpg", "size": [941, 1840], "source": 26, "usage": "Портретный пейзаж", "anchor": [470, 625] },
+    { "file": "village-wide.jpg", "size": [1672, 941], "source": 26, "usage": "Пейзаж за игровой колонкой", "anchor": [836, 565] },
+    { "file": "logo.png", "size": [335, 124], "source": 22, "usage": "Вывеска", "anchor": [167, 0] },
+    { "file": "bow.png", "size": [137, 43], "source": 22, "usage": "Украшение верхнего края рамки", "anchor": [68, 37] },
+    { "file": "back.png", "size": [77, 79], "source": 22, "usage": "Кнопка возврата", "anchor": [38, 39] },
+    { "file": "chain.png", "size": [14, 37], "source": 22, "usage": "Подвесы кнопок", "anchor": [7, 0] },
+    { "file": "frame.png", "size": [315, 112], "source": 20, "usage": "Рамка вопроса и панелей", "anchor": [157, 0], "slice": [28, 40, 32, 40] },
+    { "file": "button.png", "size": [439, 103], "source": 4, "usage": "Основа пряничной кнопки", "anchor": [219, 51], "slice": [25, 57, 17, 57] },
+    { "file": "badge.png", "size": [282, 86], "source": 4, "usage": "Основа счётчика", "anchor": [141, 43] },
+    { "file": "star.png", "size": [69, 67], "source": 4, "usage": "Звезда счётчика", "anchor": [34, 33] },
+    { "file": "snow-cookie.png", "size": [88, 94], "source": 22, "usage": "Снежинка на первой кнопке", "anchor": [44, 47] },
+    { "file": "tree-cookie.png", "size": [85, 94], "source": 22, "usage": "Ёлочка на второй кнопке", "anchor": [42, 47] },
+    { "file": "fox.png", "size": [141, 166], "source": 11, "usage": "Персонаж меню, приглашения и результата", "anchor": [70, 161] }
+  ]
+}
