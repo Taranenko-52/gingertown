@@ -1,6 +1,8 @@
 "use strict";
 
 const TOTAL = 10;
+const ANSWER_LABELS = ["А", "Б", "В", "Г"];
+const MIN_ANSWERS = 2;
 const LIMITS = { name: 70, question: 360, answer: 190, fragment: 75000 };
 const DRAFT_KEY = "gingertown.draft.v1";
 const QUIZZES_KEY = "gingertown.quizzes.v1";
@@ -56,23 +58,28 @@ function cleanText(value, limit) {
   return value.trim();
 }
 
+function hasAnswerCount(answers) {
+  return Array.isArray(answers) && answers.length >= MIN_ANSWERS && answers.length <= ANSWER_LABELS.length;
+}
+
 function cleanQuestion(value) {
+  const answers = hasAnswerCount(value?.a) ? value.a.map(answer => cleanText(answer, LIMITS.answer)) : ["", ""];
   return {
     q: cleanText(value?.q, LIMITS.question),
-    a: [cleanText(value?.a?.[0], LIMITS.answer), cleanText(value?.a?.[1], LIMITS.answer)],
-    c: value?.c === 0 || value?.c === 1 ? value.c : null
+    a: answers,
+    c: Number.isInteger(value?.c) && value.c >= 0 && value.c < answers.length ? value.c : null
   };
 }
 
 function isComplete({ q, a, c }) {
-  return Boolean(q && a[0] && a[1] && a[0] !== a[1] && c !== null);
+  return Boolean(q && a.every(Boolean) && new Set(a).size === a.length && c !== null);
 }
 
 function validQuiz(value) {
   if (!value || !Array.isArray(value.questions) || value.questions.length !== TOTAL) return null;
   const id = cleanText(value.id, 80);
   const owner = cleanText(value.owner, LIMITS.name);
-  if (value.questions.some(item => !Array.isArray(item?.a) || item.a.length !== 2)) return null;
+  if (value.questions.some(item => !hasAnswerCount(item?.a))) return null;
   const questions = value.questions.map(cleanQuestion);
   return id && owner && questions.every(isComplete) ? { id, owner, questions } : null;
 }
@@ -222,15 +229,15 @@ function preloadHouses() {
 function showQuestion() {
   const { index, score } = session;
   const question = quiz.questions[index];
+  const extraAnswers = question.a.length > MIN_ANSWERS ? " has-extra-answers" : "";
   setScreen("play", renderHouse(score) + `
-    <div class="play-content">
+    <div class="play-content${extraAnswers}">
       <section class="frame question">
         <p class="question-count">Вопрос ${index + 1} из ${TOTAL}</p>
         <h1 id="question"></h1>
       </section>
       <div class="answers">
-        <button class="cookie answer" type="button"><span></span></button>
-        <button class="cookie answer" type="button"><span></span></button>
+        ${question.a.map(() => '<button class="cookie answer" type="button"><span></span></button>').join("")}
       </div>
       <p class="reaction" role="status"></p>
     </div>`, { score });
@@ -354,6 +361,7 @@ function clearInviteLink() {
 function showBuilder(index, invalid = "", preserveFocus = false) {
   clearInviteLink();
   draftIndex = index;
+  const current = draft.questions[index];
   setScreen("builder", renderHouse(7, "compact-house") + `
     <div class="screen-body builder">
       <section class="frame">
@@ -379,12 +387,19 @@ function showBuilder(index, invalid = "", preserveFocus = false) {
           </label>
           <fieldset>
             <legend>Варианты ответа</legend>
-            ${["А", "Б"].map((label, i) => `
+            ${current.a.map((_, i) => {
+              const label = ANSWER_LABELS[i];
+              return `
               <div class="answer-field">
-                <label class="answer-label" for="builder-answer-${i}">Ответ ${label}</label>
+                <div class="answer-field-header">
+                  <label class="answer-label" for="builder-answer-${i}">Ответ ${label}</label>
+                  ${current.a.length > MIN_ANSWERS ? `<button class="remove-answer" type="button" data-remove-answer="${i}" aria-label="Удалить ответ ${label}">Удалить</button>` : ""}
+                </div>
                 <textarea id="builder-answer-${i}" name="answer${i}" rows="1" maxlength="190"></textarea>
                 <label class="radio-label"><input type="radio" name="correct" value="${i}">Ответ ${label} правильный</label>
-              </div>`).join("")}
+              </div>`;
+            }).join("")}
+            ${current.a.length < ANSWER_LABELS.length ? '<button class="button-lite add-answer" type="button" id="add-answer">+ Добавить ответ</button>' : ""}
           </fieldset>
           <p class="form-message" id="builder-message" role="status"></p>
           <div class="actions">
@@ -395,12 +410,13 @@ function showBuilder(index, invalid = "", preserveFocus = false) {
     </div>`, { keepPosition: preserveFocus });
 
   const form = get("#builder");
-  const current = draft.questions[index];
   form.elements.owner.value = draft.owner;
   form.elements.question.value = current.q;
-  form.elements.answer0.value = current.a[0];
-  form.elements.answer1.value = current.a[1];
+  current.a.forEach((value, choice) => { form.elements["answer" + choice].value = value; });
   if (current.c !== null) form.elements.correct.value = String(current.c);
+  get("#add-answer")?.addEventListener("click", () => changeAnswerCount(form));
+  form.querySelectorAll("[data-remove-answer]").forEach(button => button.addEventListener("click",
+    () => changeAnswerCount(form, Number(button.dataset.removeAnswer))));
   get("#previous-question").disabled = index === 0;
   get("#next-question").disabled = index === TOTAL - 1;
   get("#previous-question").addEventListener("click", () => moveBuilder(index - 1, "previous-question"));
@@ -421,9 +437,12 @@ function showBuilder(index, invalid = "", preserveFocus = false) {
     message("#builder-message", invalid, true);
     if (!draft.owner.trim()) form.elements.owner.focus();
     else if (!current.q.trim()) form.elements.question.focus();
-    else if (!current.a[0].trim()) form.elements.answer0.focus();
-    else if (!current.a[1].trim() || current.a[0].trim() === current.a[1].trim()) form.elements.answer1.focus();
-    else form.querySelector('input[name="correct"]').focus();
+    else {
+      const trimmed = current.a.map(value => value.trim());
+      const firstInvalid = trimmed.findIndex((value, choice) => !value || trimmed.indexOf(value) !== choice);
+      if (firstInvalid !== -1) form.elements["answer" + firstInvalid].focus();
+      else form.querySelector('input[name="correct"]').focus();
+    }
   }
 }
 
@@ -431,10 +450,27 @@ function saveForm(form) {
   draft.owner = form.elements.owner.value;
   draft.questions[draftIndex] = {
     q: form.elements.question.value,
-    a: [form.elements.answer0.value, form.elements.answer1.value],
+    a: draft.questions[draftIndex].a.map((_, choice) => form.elements["answer" + choice].value),
     c: form.elements.correct.value === "" ? null : Number(form.elements.correct.value)
   };
   storeDraft();
+}
+
+function changeAnswerCount(form, removed = null) {
+  saveForm(form);
+  const question = draft.questions[draftIndex];
+  let focusChoice = question.a.length;
+  if (removed === null) {
+    question.a.push("");
+  } else {
+    question.a.splice(removed, 1);
+    if (question.c === removed) question.c = null;
+    else if (question.c !== null && question.c > removed) question.c--;
+    focusChoice = Math.min(removed, question.a.length - 1);
+  }
+  storeDraft();
+  showBuilder(draftIndex, "", true);
+  get("#builder-answer-" + focusChoice).focus();
 }
 
 function refreshProgress() {
@@ -463,7 +499,7 @@ function publishQuiz() {
   }
   const incomplete = draft.questions.findIndex(item => !isComplete(cleanQuestion(item)));
   if (incomplete !== -1) {
-    showBuilder(incomplete, "Заполни вопрос, введи два разных ответа и отметь правильный.", true);
+    showBuilder(incomplete, "Заполни вопрос и все варианты ответа, убери повторы и отметь правильный.", true);
     return;
   }
   const finished = validQuiz(draft);

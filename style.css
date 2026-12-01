@@ -226,6 +226,7 @@ h1, h2, p, button, label, output { overflow-wrap: anywhere; }
   background: center / contain no-repeat url("assets/processed/snow-cookie.png");
 }
 .answer:nth-child(2)::after { background-image: url("assets/processed/tree-cookie.png"); }
+.answer:nth-child(4)::after { background-image: url("assets/processed/tree-cookie.png"); }
 .answer span::before, .answer span::after {
   content: "";
   position: absolute;
@@ -237,6 +238,20 @@ h1, h2, p, button, label, output { overflow-wrap: anywhere; }
 }
 .answer span::before { left: 11%; }
 .answer span::after { right: 11%; }
+.has-extra-answers .answers {
+  gap: 14px;
+  margin-top: 16px;
+}
+.has-extra-answers .answer {
+  min-height: 58px;
+  padding-block: 12px;
+  font-size: clamp(1rem, 4.65cqi, 1.45rem);
+}
+.has-extra-answers .answer::after { width: min(13cqi, 55px); }
+.has-extra-answers .answer span::before, .has-extra-answers .answer span::after {
+  height: 18px;
+  top: -15px;
+}
 .answer.is-correct::before { filter: hue-rotate(43deg) saturate(.95); }
 .answer.is-wrong::before { filter: hue-rotate(-26deg) saturate(1.2); }
 .reaction {
@@ -335,7 +350,17 @@ textarea { resize: vertical; line-height: 1.25; }
 .builder fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
 .builder legend { font-weight: bold; margin-bottom: 5px; padding: 0; }
 .answer-field { display: grid; grid-template-columns: 1fr; gap: 3px; margin-bottom: 6px; }
+.answer-field-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .answer-label { font-size: .92rem; font-weight: 700; }
+.remove-answer {
+  padding: 5px 3px;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  font-size: .86rem;
+  text-decoration: underline;
+}
+.add-answer { width: 100%; }
 .radio-label { display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: .88rem; }
 .radio-label input { width: 18px; height: 18px; margin: 0; accent-color: #476826; }
 .builder .actions { margin-top: 0; }
